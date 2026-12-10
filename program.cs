@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
@@ -371,11 +371,11 @@ int jatek(int[] beallitasok)
 {
     Console.Clear();
     Console.ForegroundColor = ConsoleColor.DarkCyan;
-    Console.WriteLine("══════════════ Játék ══════════════");
+    Console.WriteLine("════════════════════════════ Játék ════════════════════════════");
     Console.ResetColor();
     string szinszam;
 
-    if (beallitasok[0] < 15)
+    if (beallitasok[0] <= 7)
         szinszam = "Szinek";
     else
         szinszam = "Szamok";
@@ -386,19 +386,19 @@ int jatek(int[] beallitasok)
     else
         lathatoe = "NEM ";
 
-    Console.WriteLine("╔══════════ Beállítások ══════════╗");
-   Console.WriteLine($"║ {szinszam} száma:{beallitasok[0]}                  ║");
-   Console.WriteLine($"║ Amennyit ki kell találnod: {beallitasok[1]}    ║");
-   Console.WriteLine($"║ Körök száma: {beallitasok[2]}                  ║");
+    Console.WriteLine("╔═════════════ Beállítások ═════════════╗");
+   Console.WriteLine($"║ {szinszam} száma:{beallitasok[0]}");
+   Console.WriteLine($"║ Amennyit ki kell találnod: {beallitasok[1]}");
+   Console.WriteLine($"║ Körök száma: {beallitasok[2]}");
+
    Console.Write($"║ Helyláthatóság: ");
 
     if (beallitasok[3] == 1)
         Console.ForegroundColor = ConsoleColor.DarkGreen;
     else
         Console.ForegroundColor = ConsoleColor.DarkRed;
-    Console.Write($"{lathatoe}");
+    Console.WriteLine($"{lathatoe}");
     Console.ResetColor();
-    Console.WriteLine($"            ║");
 
 	Console.Write($"║ Színismétlés: ");
 
@@ -406,23 +406,41 @@ int jatek(int[] beallitasok)
 		Console.ForegroundColor = ConsoleColor.DarkGreen;
 	else
 		Console.ForegroundColor = ConsoleColor.DarkRed;
-	Console.Write($"{lathatoe}");
+	Console.WriteLine($"{lathatoe}");
 	Console.ResetColor();
-	Console.WriteLine($"              ║");
-	Console.WriteLine("╚═════════════════════════════════╝");
+	Console.WriteLine("╚═══════════════════════════════════════╝");
 
-    int[] kod = new int[beallitasok[1]];
+	for (int i = 2; i < 7; i++)
+	{
+		Console.SetCursorPosition(40, i);
+		Console.Write("║");
+	}
+	Console.SetCursorPosition(0, 8);
 
-	Dictionary<int, string> emojikod = new Dictionary<int, string>();
-	emojikod[0] = "🔴";
-	emojikod[1] = "🟠";
-	emojikod[2] = "🟡";
-	emojikod[3] = "🟢";
-	emojikod[4] = "🔵";
-	emojikod[5] = "🟣";
-	emojikod[6] = "🟤";
+    if (beallitasok[0]<8)
+    {
+		Dictionary<int, string> emojikod = new Dictionary<int, string>();
+		emojikod[0] = "🔴";
+		emojikod[1] = "🟠";
+		emojikod[2] = "🟡";
+		emojikod[3] = "🟢";
+		emojikod[4] = "🔵";
+		emojikod[5] = "🟣";
+		emojikod[6] = "🟤";
+		Console.SetCursorPosition(43,1);
+		Console.Write("╔═ Színkódok ═╗");
+        int szinszamlalo = 0;
+		for (int i = 2; i < 9; i++)
+        {
+            Console.SetCursorPosition(43, i);
+			Console.WriteLine($"║    {emojikod[szinszamlalo]}: {szinszamlalo}    ║");
+            szinszamlalo++;
+		}
+		Console.SetCursorPosition(43, 9);
+		Console.WriteLine("╚═════════════╝");
+	}
 
-
+	int[] kod = new int[beallitasok[1]];
     int szamlalo = 0;
     int szam;
     bool Jo=true;
@@ -451,18 +469,7 @@ int jatek(int[] beallitasok)
             }
 		}
 	}
-    if (beallitasok[0] >7)
-    {
-        Console.Write("Kód: ");
-        foreach (int k in kod) 
-	        Console.Write($"{k}, ");
-    }
-    else
-    {
-		Console.Write("Kód: ");
-		foreach (int k in kod)
-            Console.Write(emojikod[k]);
-	}
+
 	Console.WriteLine();
     string[] arnyekkod = new string[kod.Length];
 
@@ -524,8 +531,32 @@ int jatek(int[] beallitasok)
     return 1;
 }
 
-void tablarajz(int[] kod)
+void tablarajz(int[] kode)
 {
+	Dictionary<int, string> emojikod = new Dictionary<int, string>();
+	emojikod[0] = "🔴";
+	emojikod[1] = "🟠";
+	emojikod[2] = "🟡";
+	emojikod[3] = "🟢";
+	emojikod[4] = "🔵";
+	emojikod[5] = "🟣";
+	emojikod[6] = "🟤";
+
+	string[] kod=new string[kode.Length];
+    if (kode.Length > 7)
+    {
+        for (int i = 0; i < kode.Length; i++)
+        {
+            kod[i]=kode[i].ToString();
+        }
+    }
+    else
+    {
+		for (int i = 0; i < kode.Length; i++)
+		{
+			kod[i] = emojikod[kode[i]];
+		}
+	}
     
 	for (int i = 0; i < kod.Length; i++)
 	{
@@ -533,9 +564,9 @@ void tablarajz(int[] kod)
 	}
 	Console.WriteLine();
 
-	foreach (int k in kod)
+	foreach (string k in kod)
 	{
-		if (k>9)
+		if (k.Length<9)
 		{
 			Console.Write($"║  {k}  ║");
 		}
@@ -551,6 +582,7 @@ void tablarajz(int[] kod)
 		Console.Write("╚══════╝");
 	}
 	Console.WriteLine();
+
 }
 
 
@@ -562,13 +594,13 @@ int[] kerdezes(int[] ossz, int kodhossz, bool ism)
     int[] tipp = new int[kodhossz];
     string tippstr;
     string[] tippstringsplit = new string[kodhossz];
-
+    var pozicio= Console.GetCursorPosition(); 
 	bool joellenorzo = true;
 	do
     {
         Console.Write("A tipped ('szam (szóköz) szam'  formátumban): ");
         tippstr=Console.ReadLine();
-		var pozicio = Console.GetCursorPosition();
+		pozicio = Console.GetCursorPosition();
         pozicio.Top -= 1;
         tippstringsplit=tippstr.Split(' ');
 
@@ -669,18 +701,14 @@ int[] kerdezes(int[] ossz, int kodhossz, bool ism)
         }
     } while (!joellenorzo);
 
-
-
-    return tipp;
+	Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+	Console.Write("                                                                                                     ");
+	Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+	return tipp;
 
 }
 
 
-string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-string settingsPath = Path.Combine(
-    localAppData,
-    @"Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
-);
 
 
 Thread.Sleep(1000);
