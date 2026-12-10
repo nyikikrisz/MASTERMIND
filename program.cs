@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Threading.Tasks.Dataflow;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
@@ -378,8 +379,8 @@ int[] kerdezes(int[] ossz, int kodhossz, bool ism)
     do
     {
         Console.Write("A tipped ('szam (szóköz) szam'  formátumban): ");
-        tippstr = Console.ReadLine();
         pozicio = Console.GetCursorPosition();
+        tippstr = Console.ReadLine();
         pozicio.Top -= 1;
         tippstringsplit = tippstr.Split(' ');
 
@@ -514,6 +515,8 @@ List<int> ellenorzes(int[] kod, int[] tipp, bool szinhelyesseg)
     ertekeles.Insert(0, johelyen);
     return ertekeles;
 }
+
+
 
 int jatek(int[] beallitasok)
 {
@@ -662,13 +665,16 @@ int jatek(int[] beallitasok)
 
             List<int> list = ellenorzes(kod, tipp, szinhelyesseg);
             foreach (int e in list)
-                Console.WriteLine($"{e}, ");
+                Console.Write($"{e}, ");
 
         }
         else
         {
             tipp = kerdezes(osszes, kod.Length, ismetles);
             tablarajz(tipp);
+            List<int> list = ellenorzes(kod, tipp, szinhelyesseg);
+            foreach (int e in list)
+                Console.Write($"{e}, ");
         }
     }
     
@@ -723,11 +729,14 @@ void tablarajz(int[] kode)
         }
     }
 
+    int ujsorszamlalo = 0;
+    Console.WriteLine("\n");
     for (int i = 0; i < kod.Length; i++)
     {
         var poz = Console.GetCursorPosition();
         Console.WriteLine("╔══════╗");
 
+        Console.SetCursorPosition(poz.Left, poz.Top+1);
         if (kod[i].Length < 9)
         {
             Console.WriteLine($"║  {kod[i]}  ║");
@@ -736,11 +745,23 @@ void tablarajz(int[] kode)
         {
             Console.WriteLine($"║  {kod[i]}   ║");
         }
-
+        Console.SetCursorPosition(poz.Left, poz.Top+2);
         Console.Write("╚══════╝");
 
-        Console.SetCursorPosition(poz.Left+8, poz.Top);
+        
+        poz.Left += 8;
+        Console.SetCursorPosition(poz.Left, poz.Top);
+
+        if (ujsorszamlalo==25)
+        {
+            Console.WriteLine("\n\n");
+            ujsorszamlalo = 0;
+        }
+        else
+            ujsorszamlalo++;
     }
+
+    Console.WriteLine("\n\n");
 
 }
 
@@ -752,7 +773,7 @@ Thread.Sleep(1000);
 
 
 
-int[] beallitasok = { 7, 4, 5, 0, 1 };  //{Szinek száma, Kitalálni való szinek száma, körök száma, A színhelyesség láthatósága(0=nem, 1=igen), Színismétlés(0=nem, 1=igen)     26
+int[] beallitasok = { 7, 6, 5, 1, 1 };  //{Szinek száma, Kitalálni való szinek száma, körök száma, A színhelyesség láthatósága(0=nem, 1=igen), Színismétlés(0=nem, 1=igen)     26
 animacio();
 switch (menu())
 {
