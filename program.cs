@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks.Dataflow;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 [DllImport("user32.dll")]
@@ -367,8 +368,156 @@ void animacio()
     Console.ForegroundColor = ConsoleColor.White;
 }
 
+int[] kerdezes(int[] ossz, int kodhossz, bool ism)
+{
+    int[] tipp = new int[kodhossz];
+    string tippstr;
+    string[] tippstringsplit = new string[kodhossz];
+    var pozicio = Console.GetCursorPosition();
+    bool joellenorzo = true;
+    do
+    {
+        Console.Write("A tipped ('szam (szóköz) szam'  formátumban): ");
+        tippstr = Console.ReadLine();
+        pozicio = Console.GetCursorPosition();
+        pozicio.Top -= 1;
+        tippstringsplit = tippstr.Split(' ');
+
+        joellenorzo = true;
+
+        if (tippstringsplit.Length != kodhossz)
+        {
+            joellenorzo = false;
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+            Console.Write("                                                                                                     ");
+            Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+            Console.Write($"A tipped hossza nem megfelelő");
+            Console.ResetColor();
+            Thread.Sleep(2000);
+            Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+            Console.Write("                                                                                                     ");
+            Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+        }
+
+        if (joellenorzo)
+        {
+            for (int i = 0; i < kodhossz; i++)
+            {
+                bool jo = int.TryParse(tippstringsplit[i], out tipp[i]);
+                if (!jo)
+                {
+                    joellenorzo = false;
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+                    Console.Write("                                                                                                     ");
+                    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+                    Console.Write($"A formátum nem megfelelő! ");
+                    Console.ResetColor();
+                    Thread.Sleep(2000);
+                    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+                    Console.Write("                                                                                                     ");
+                    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+                    break;
+                }
+            }
+        }
+
+
+
+        int szamol = 0;
+        for (int i = 0; i < kodhossz; i++)
+        {
+            if (ism == false)
+            {
+                foreach (char t2 in tippstr)
+                {
+                    szamol = 0;
+                    if (tippstr[i] == t2)
+                        szamol++;
+                }
+                if (szamol > 1)
+                {
+                    joellenorzo = false;
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+                    Console.Write("                                                                                                     ");
+                    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+                    Console.Write($"Ne ismételd a számot!");
+                    Console.ResetColor();
+                    Thread.Sleep(2000);
+                    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+                    Console.Write("                                                                                                     ");
+                    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+                    break;
+
+                }
+            }
+
+            bool jo = false;
+            foreach (int o in ossz)
+            {
+
+                if (tipp[i] == o)
+                    jo = true;
+            }
+            if (jo == false)
+            {
+                joellenorzo = false;
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+                Console.Write("                                                                                                     ");
+                Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+                Console.Write($"Az általad megadott szám nem értelmezhető");
+                Console.ResetColor();
+                Thread.Sleep(2000);
+                Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+                Console.Write("                                                                                                     ");
+                Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+            }
+
+
+        }
+    } while (!joellenorzo);
+
+    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+    Console.Write("                                                                                                     ");
+    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+    return tipp;
+
+}
+
+
+List<int> ellenorzes(int[] kod, int[] tipp, bool szinhelyesseg)
+{
+    int joszin = 0;
+    int johelyen = 0;
+    List<int> ertekeles = new List<int>();
+    for (int i = 0; i < kod.Length; i++)
+    {
+        for (int j = 0; j < tipp.Length; j++)
+        {
+            if (kod[i] == tipp[j])
+            {
+                joszin++;
+                if (j == i)
+                {
+                    joszin--;
+                    johelyen++;
+                    if (szinhelyesseg)
+                        ertekeles.Add(i);
+                }
+            }
+        }
+    }
+    ertekeles.Insert(0, joszin);
+    ertekeles.Insert(0, johelyen);
+    return ertekeles;
+}
+
 int jatek(int[] beallitasok)
 {
+    //A szabélyok és a színkod kiírása 
     Console.Clear();
     Console.ForegroundColor = ConsoleColor.DarkCyan;
     Console.WriteLine("════════════════════════════ Játék ════════════════════════════");
@@ -440,6 +589,7 @@ int jatek(int[] beallitasok)
 		Console.WriteLine("╚═════════════╝");
 	}
 
+    //A Kód generálása
 	int[] kod = new int[beallitasok[1]];
     int szamlalo = 0;
     int szam;
@@ -470,44 +620,25 @@ int jatek(int[] beallitasok)
 		}
 	}
 
+
+
 	Console.WriteLine();
-    string[] arnyekkod = new string[kod.Length];
+    int[] arnyekkod = new int[kod.Length];
 
     for (int i = 0;i<kod.Length;i++)
     {
-        arnyekkod[i] = "X";
+        arnyekkod[i] = -1;
     }
 
-
-	for (int i = 0; i < arnyekkod.Length; i++)
-    {
-		Console.Write("╔══════╗");
-    }
-	Console.WriteLine();
-
-    foreach (string ak in arnyekkod)
-        {
-            if (ak.Length>1)
-            {
-                Console.Write($"║  {ak}  ║");
-            }   
-            else
-            {
-			    Console.Write($"║  {ak}   ║");
-		    }
-
-        }
-	Console.WriteLine();
-	for (int i = 0; i < arnyekkod.Length; i++)
-	{
-		Console.Write("╚══════╝");
-	}
+    tablarajz(arnyekkod);
+	
 	Console.WriteLine();
 
 
 
 	int[] tipp= new int[kod.Length];
     int[] osszes= new int[beallitasok[0]];
+
     bool ismetles;
     if (beallitasok[4] == 1)
         ismetles = true;
@@ -517,9 +648,24 @@ int jatek(int[] beallitasok)
     for (int i = 0; i < osszes.Length; i++)
         osszes[i] = i;
 
-	for (int i = 0;i < beallitasok[2];i++)
+    bool szinhelyesseg;
+    if (beallitasok[3] == 1)
+        szinhelyesseg = true;
+    else
+        szinhelyesseg = false;
+    for (int i = 0;i < beallitasok[2];i++)
     {
-        if (beallitasok[3]==0) //Szinhelyesség nincs
+        if (!szinhelyesseg) //Szinhelyesség nincs
+        {
+            tipp = kerdezes(osszes, kod.Length, ismetles);
+            tablarajz(tipp);
+
+            List<int> list = ellenorzes(kod, tipp, szinhelyesseg);
+            foreach (int e in list)
+                Console.WriteLine($"{e}, ");
+
+        }
+        else
         {
             tipp = kerdezes(osszes, kod.Length, ismetles);
             tablarajz(tipp);
@@ -533,181 +679,70 @@ int jatek(int[] beallitasok)
 
 void tablarajz(int[] kode)
 {
-	Dictionary<int, string> emojikod = new Dictionary<int, string>();
-	emojikod[0] = "🔴";
-	emojikod[1] = "🟠";
-	emojikod[2] = "🟡";
-	emojikod[3] = "🟢";
-	emojikod[4] = "🔵";
-	emojikod[5] = "🟣";
-	emojikod[6] = "🟤";
+    Dictionary<int, string> emojikod = new Dictionary<int, string>();
+    emojikod[0] = "🔴";
+    emojikod[1] = "🟠";
+    emojikod[2] = "🟡";
+    emojikod[3] = "🟢";
+    emojikod[4] = "🔵";
+    emojikod[5] = "🟣";
+    emojikod[6] = "🟤";
 
-	string[] kod=new string[kode.Length];
-    if (kode.Length > 7)
+    string[] kod = new string[kode.Length];
+    bool arnyekkod = false;
+    for (int i = 0; i < kode.Length; i++)
+    {
+        if (kode[i] == -1)
+            arnyekkod = true;
+    }
+    if (arnyekkod)
     {
         for (int i = 0; i < kode.Length; i++)
         {
-            kod[i]=kode[i].ToString();
+            if (kode[i] == -1)
+                kod[i] = "X ";
+            else
+                kod[i] = kode[i].ToString();
         }
     }
     else
     {
-		for (int i = 0; i < kode.Length; i++)
-		{
-			kod[i] = emojikod[kode[i]];
-		}
-	}
-    
-	for (int i = 0; i < kod.Length; i++)
-	{
-		Console.Write("╔══════╗");
-	}
-	Console.WriteLine();
+        if (kode.Length > 7)
+        {
+            for (int i = 0; i < kode.Length; i++)
+            {
+                kod[i] = kode[i].ToString();
+            }
+        }
+        else
+        {
+            for (int i = 0; i < kode.Length; i++)
+            {
+                kod[i] = emojikod[kode[i]];
+            }
+        }
+    }
 
-	foreach (string k in kod)
-	{
-		if (k.Length<9)
-		{
-			Console.Write($"║  {k}  ║");
-		}
-		else
-		{
-			Console.Write($"║  {k}   ║");
-		}
-
-	}
-	Console.WriteLine();
-	for (int i = 0; i < kod.Length; i++)
-	{
-		Console.Write("╚══════╝");
-	}
-	Console.WriteLine();
-
-}
-
-
-
-
-
-int[] kerdezes(int[] ossz, int kodhossz, bool ism)
-{
-    int[] tipp = new int[kodhossz];
-    string tippstr;
-    string[] tippstringsplit = new string[kodhossz];
-    var pozicio= Console.GetCursorPosition(); 
-	bool joellenorzo = true;
-	do
+    for (int i = 0; i < kod.Length; i++)
     {
-        Console.Write("A tipped ('szam (szóköz) szam'  formátumban): ");
-        tippstr=Console.ReadLine();
-		pozicio = Console.GetCursorPosition();
-        pozicio.Top -= 1;
-        tippstringsplit=tippstr.Split(' ');
+        var poz = Console.GetCursorPosition();
+        Console.WriteLine("╔══════╗");
 
-		joellenorzo = true;
-
-		if (tippstringsplit.Length != kodhossz)
-		{
-			joellenorzo = false;
-			Console.ForegroundColor = ConsoleColor.Red;
-			Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-			Console.Write("                                                                                                     ");
-			Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-			Console.Write($"A tipped hossza nem megfelelő");
-			Console.ResetColor();
-			Thread.Sleep(2000);
-			Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-			Console.Write("                                                                                                     ");
-			Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-		}
-
-        if (joellenorzo)
+        if (kod[i].Length < 9)
         {
-            for (int i = 0; i < kodhossz; i++)
-            {
-                bool jo = int.TryParse(tippstringsplit[i], out tipp[i]);
-                if (!jo)
-                {
-                    joellenorzo = false;
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-                    Console.Write("                                                                                                     ");
-                    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-                    Console.Write($"A formátum nem megfelelő! ");
-                    Console.ResetColor();
-                    Thread.Sleep(2000);
-                    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-                    Console.Write("                                                                                                     ");
-                    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-                    break;
-                }
-            }
+            Console.WriteLine($"║  {kod[i]}  ║");
+        }
+        else
+        {
+            Console.WriteLine($"║  {kod[i]}   ║");
         }
 
+        Console.Write("╚══════╝");
 
-		
-		int szamol = 0;
-		for (int i=0;i<kodhossz;i++)
-        {
-            if (ism==false)
-            {
-                foreach (char t2 in tippstr)
-                {
-                    szamol = 0;
-                    if (tippstr[i] == t2)
-                        szamol++;
-                }
-                if (szamol>1)
-                {
-                    joellenorzo = false;
-                    Console.ForegroundColor = ConsoleColor.Red;
-					Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-					Console.Write("                                                                                                     ");
-					Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-					Console.Write($"Ne ismételd a számot!");
-                    Console.ResetColor();
-                    Thread.Sleep(2000);
-                    Console.SetCursorPosition(pozicio.Left,pozicio.Top);
-					Console.Write("                                                                                                     ");
-					Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-                    break;
-
-				}
-            }
-
-            bool jo=false;
-			foreach (int o in ossz)
-            {
-
-                if (tipp[i]==o)
-                    jo = true;
-            }
-            if (jo==false)
-            {
-				joellenorzo = false;
-				Console.ForegroundColor = ConsoleColor.Red;
-				Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-				Console.Write("                                                                                                     ");
-				Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-				Console.Write($"Az általad megadott szám nem értelmezhető");
-				Console.ResetColor();
-				Thread.Sleep(2000);
-				Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-				Console.Write("                                                                                                     ");
-				Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-			}
-            
-
-        }
-    } while (!joellenorzo);
-
-	Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-	Console.Write("                                                                                                     ");
-	Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-	return tipp;
+        Console.SetCursorPosition(poz.Left+8, poz.Top);
+    }
 
 }
-
 
 
 
@@ -717,7 +752,7 @@ Thread.Sleep(1000);
 
 
 
-int[] beallitasok = {7, 4, 5, 0, 1};  //{Szinek száma, Kitalálni való szinek száma, körök száma, A színhelyesség láthatósága(0=nem, 1=igen), Színismétlés(0=nem, 1=igen)     26
+int[] beallitasok = { 7, 4, 5, 0, 1 };  //{Szinek száma, Kitalálni való szinek száma, körök száma, A színhelyesség láthatósága(0=nem, 1=igen), Színismétlés(0=nem, 1=igen)     26
 animacio();
 switch (menu())
 {
@@ -725,5 +760,6 @@ switch (menu())
         jatek(beallitasok);
         break;
 }
+
 
 
