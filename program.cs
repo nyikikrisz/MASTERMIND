@@ -380,10 +380,9 @@ int[] kerdezes(int[] ossz, int kodhossz, bool ism)
     bool joellenorzo = true;
     do
     {
-        Console.Write("A tipped ('szam (szóköz) szam'  formátumban): ");
         pozicio = Console.GetCursorPosition();
+        Console.Write("A tipped ('szam (szóköz) szam'  formátumban): ");
         tippstr = Console.ReadLine();
-        pozicio.Top -= 1;
         tippstringsplit = tippstr.Split(' ');
 
         joellenorzo = true;
@@ -483,9 +482,7 @@ int[] kerdezes(int[] ossz, int kodhossz, bool ism)
         }
     } while (!joellenorzo);
 
-    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
-    Console.Write("                                                                                                     ");
-    Console.SetCursorPosition(pozicio.Left, pozicio.Top);
+
     return tipp;
 
 }
@@ -493,6 +490,7 @@ int[] kerdezes(int[] ossz, int kodhossz, bool ism)
 
 List<int> ellenorzes(int[] kod, int[] tipp, bool szinhelyesseg)
 {
+
     int joszin = 0;
     int johelyen = 0;
     List<int> ertekeles = new List<int>();
@@ -502,7 +500,6 @@ List<int> ellenorzes(int[] kod, int[] tipp, bool szinhelyesseg)
         {
             if (kod[i] == tipp[j])
             {
-                joszin++;
                 if (j == i)
                 {
                     joszin--;
@@ -510,6 +507,8 @@ List<int> ellenorzes(int[] kod, int[] tipp, bool szinhelyesseg)
                     if (szinhelyesseg)
                         ertekeles.Add(i);
                 }
+                else
+                    joszin++;
             }
         }
     }
@@ -572,7 +571,7 @@ void ellenorzesrajz(List<int>ellenorzes, (int Left,int Top) poz, int ossz)
 
 }
 
-void tablarajz(int[] kode)
+void tablarajz(int[] kode, bool szamoke)
 {
     Dictionary<int, string> emojikod = new Dictionary<int, string>();
     emojikod[0] = "🔴";
@@ -602,11 +601,12 @@ void tablarajz(int[] kode)
     }
     else
     {
-        if (kode.Length > 7)
+        if (szamoke)
         {
             for (int i = 0; i < kode.Length; i++)
             {
                 kod[i] = kode[i].ToString();
+                kod[i] += " ";
             }
         }
         else
@@ -706,7 +706,7 @@ int jatek(int[] beallitasok)
 	}
 	Console.SetCursorPosition(0, 8);
 
-    if (beallitasok[0]<8)
+    if (beallitasok[0]<=7)
     {
 		Dictionary<int, string> emojikod = new Dictionary<int, string>();
 		emojikod[0] = "🔴";
@@ -719,13 +719,13 @@ int jatek(int[] beallitasok)
 		Console.SetCursorPosition(43,1);
 		Console.Write("╔═ Színkódok ═╗");
         int szinszamlalo = 0;
-		for (int i = 2; i < 9; i++)
+		for (int i = 2; i < beallitasok[0]+2; i++)
         {
             Console.SetCursorPosition(43, i);
 			Console.WriteLine($"║    {emojikod[szinszamlalo]}: {szinszamlalo}    ║");
             szinszamlalo++;
 		}
-		Console.SetCursorPosition(43, 9);
+		Console.SetCursorPosition(43, beallitasok[0]+2);
 		Console.WriteLine("╚═════════════╝");
 	}
 
@@ -759,10 +759,12 @@ int jatek(int[] beallitasok)
             }
 		}
 	}
+    bool szamoke = true;
+    if (beallitasok[0] <= 7)
+        szamoke = false;
 
 
-
-	Console.WriteLine();
+    Console.WriteLine();
     int[] arnyekkod = new int[kod.Length];
 
     for (int i = 0;i<kod.Length;i++)
@@ -770,7 +772,8 @@ int jatek(int[] beallitasok)
         arnyekkod[i] = -1;
     }
 
-    tablarajz(arnyekkod);
+    var arnypoz = Console.GetCursorPosition();
+    tablarajz(arnyekkod, szamoke);
 	
 	Console.WriteLine();
 
@@ -799,11 +802,12 @@ int jatek(int[] beallitasok)
         if (!szinhelyesseg) //Szinhelyesség nincs
         {
             tipp = kerdezes(osszes, kod.Length, ismetles);
-            tablarajz(tipp);
+            tablarajz(tipp, szamoke);
             var poz = Console.GetCursorPosition();
 
             ellenorzesrajz(ellenorzes(kod, tipp, szinhelyesseg), poz, beallitasok[1]);
             Console.WriteLine();
+
 
 
 
@@ -811,11 +815,29 @@ int jatek(int[] beallitasok)
         else
         {
             tipp = kerdezes(osszes, kod.Length, ismetles);
-            tablarajz(tipp);
+            tablarajz(tipp, szamoke);
             var poz = Console.GetCursorPosition();
 
             ellenorzesrajz(ellenorzes(kod, tipp, szinhelyesseg), poz, beallitasok[1]);
             Console.WriteLine();
+
+            poz = Console.GetCursorPosition();
+            List<int> ellenorzo = ellenorzes(kod, tipp, szinhelyesseg);
+
+            for (int e = 0; e < arnyekkod.Length; e++)
+            {
+                if (i + 2 < ellenorzo.Count)
+                {
+                    if (i == ellenorzo[i + 2])
+                    {
+                        arnyekkod[i] = kod[i];
+                    }
+                }
+            }
+
+            Console.SetCursorPosition(arnypoz.Left, arnypoz.Top);
+            tablarajz(arnyekkod, szamoke);
+            Console.SetCursorPosition(poz.Left, poz.Top);
         }
     }
     return 1;
@@ -833,7 +855,7 @@ Thread.Sleep(1000);
 
 
 
-int[] beallitasok = { 7, 6, 5, 1, 1 };  //{Szinek száma, Kitalálni való szinek száma, körök száma, A színhelyesség láthatósága(0=nem, 1=igen), Színismétlés(0=nem, 1=igen)     26
+int[] beallitasok = { 9, 9, 5, 1, 1 };  //{Szinek száma, Kitalálni való szinek száma, körök száma, A színhelyesség láthatósága(0=nem, 1=igen), Színismétlés(0=nem, 1=igen)     26
 animacio();
 switch (menu())
 {
