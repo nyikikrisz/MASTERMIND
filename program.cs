@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System.ComponentModel.Design;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading.Tasks.Dataflow;
@@ -371,6 +372,7 @@ void animacio()
 
 int[] kerdezes(int[] ossz, int kodhossz, bool ism)
 {
+    Console.WriteLine("\n");
     int[] tipp = new int[kodhossz];
     string tippstr;
     string[] tippstringsplit = new string[kodhossz];
@@ -516,6 +518,141 @@ List<int> ellenorzes(int[] kod, int[] tipp, bool szinhelyesseg)
     return ertekeles;
 }
 
+void ellenorzesrajz(List<int>ellenorzes, (int Left,int Top) poz, int ossz)
+{
+    if (poz.Left>200)
+        Console.WriteLine();
+
+    Console.WriteLine("╔═════════════╗");
+    Console.SetCursorPosition(poz.Left, poz.Top + 1);
+    Console.WriteLine("║             ║");
+    Console.SetCursorPosition(poz.Left, poz.Top + 2);
+    Console.WriteLine("║             ║");
+    Console.SetCursorPosition(poz.Left, poz.Top + 3);
+    Console.WriteLine("╚═════════════╝");
+
+    Console.SetCursorPosition(poz.Left+2, poz.Top + 1);
+    if (ossz < 8)
+    {
+        for (int j = 0; j < 2; j++)
+        {
+            for (int i = 0; i < ossz / 2; i++)
+            {
+                if (ellenorzes[0] != 0)
+                {
+                    Console.Write("⚫ ");
+                    ellenorzes[0]--;
+                }
+                else if (ellenorzes[1] != 0)
+                {
+                    Console.Write("⚪ ");
+                    ellenorzes[1]--;
+                }
+                else
+                {
+                    Console.Write(" 0 ");
+                }
+            }
+            Console.SetCursorPosition(poz.Left+2, poz.Top + 2);
+        }
+    }
+    else
+    {
+        Console.SetCursorPosition(poz.Left + 2, poz.Top + 1);
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine($"Jó helyen: {ellenorzes[0]} db");
+
+        Console.SetCursorPosition(poz.Left + 2, poz.Top + 2);
+        Console.ForegroundColor = ConsoleColor.DarkYellow;
+        Console.WriteLine($"Jó szín: {ellenorzes[1]} db");
+
+        Console.ResetColor();
+    }
+
+
+}
+
+void tablarajz(int[] kode)
+{
+    Dictionary<int, string> emojikod = new Dictionary<int, string>();
+    emojikod[0] = "🔴";
+    emojikod[1] = "🟠";
+    emojikod[2] = "🟡";
+    emojikod[3] = "🟢";
+    emojikod[4] = "🔵";
+    emojikod[5] = "🟣";
+    emojikod[6] = "🟤";
+
+    string[] kod = new string[kode.Length];
+    bool arnyekkod = false;
+    for (int i = 0; i < kode.Length; i++)
+    {
+        if (kode[i] == -1)
+            arnyekkod = true;
+    }
+    if (arnyekkod)
+    {
+        for (int i = 0; i < kode.Length; i++)
+        {
+            if (kode[i] == -1)
+                kod[i] = "X ";
+            else
+                kod[i] = kode[i].ToString();
+        }
+    }
+    else
+    {
+        if (kode.Length > 7)
+        {
+            for (int i = 0; i < kode.Length; i++)
+            {
+                kod[i] = kode[i].ToString();
+            }
+        }
+        else
+        {
+            for (int i = 0; i < kode.Length; i++)
+            {
+                kod[i] = emojikod[kode[i]];
+            }
+        }
+    }
+
+    int ujsorszamlalo = 0;
+    Console.WriteLine("\n");
+    for (int i = 0; i < kod.Length; i++)
+    {
+        var poz = Console.GetCursorPosition();
+        Console.WriteLine("╔══════╗");
+
+        Console.SetCursorPosition(poz.Left, poz.Top + 1);
+        if (kod[i].Length < 9)
+        {
+            Console.WriteLine($"║  {kod[i]}  ║");
+        }
+        else
+        {
+            Console.WriteLine($"║  {kod[i]}   ║");
+        }
+        Console.SetCursorPosition(poz.Left, poz.Top + 2);
+        Console.Write("╚══════╝");
+
+
+        poz.Left += 8;
+        Console.SetCursorPosition(poz.Left, poz.Top);
+
+        if (ujsorszamlalo == 25)
+        {
+            Console.WriteLine("\n\n");
+            ujsorszamlalo = 0;
+        }
+        else
+            ujsorszamlalo++;
+    }
+
+
+
+}
 
 
 int jatek(int[] beallitasok)
@@ -658,112 +795,35 @@ int jatek(int[] beallitasok)
         szinhelyesseg = false;
     for (int i = 0;i < beallitasok[2];i++)
     {
+
         if (!szinhelyesseg) //Szinhelyesség nincs
         {
             tipp = kerdezes(osszes, kod.Length, ismetles);
             tablarajz(tipp);
+            var poz = Console.GetCursorPosition();
 
-            List<int> list = ellenorzes(kod, tipp, szinhelyesseg);
-            foreach (int e in list)
-                Console.Write($"{e}, ");
+            ellenorzesrajz(ellenorzes(kod, tipp, szinhelyesseg), poz, beallitasok[1]);
+            Console.WriteLine();
+
+
 
         }
         else
         {
             tipp = kerdezes(osszes, kod.Length, ismetles);
             tablarajz(tipp);
-            List<int> list = ellenorzes(kod, tipp, szinhelyesseg);
-            foreach (int e in list)
-                Console.Write($"{e}, ");
+            var poz = Console.GetCursorPosition();
+
+            ellenorzesrajz(ellenorzes(kod, tipp, szinhelyesseg), poz, beallitasok[1]);
+            Console.WriteLine();
         }
     }
-    
-
-
     return 1;
 }
 
-void tablarajz(int[] kode)
-{
-    Dictionary<int, string> emojikod = new Dictionary<int, string>();
-    emojikod[0] = "🔴";
-    emojikod[1] = "🟠";
-    emojikod[2] = "🟡";
-    emojikod[3] = "🟢";
-    emojikod[4] = "🔵";
-    emojikod[5] = "🟣";
-    emojikod[6] = "🟤";
 
-    string[] kod = new string[kode.Length];
-    bool arnyekkod = false;
-    for (int i = 0; i < kode.Length; i++)
-    {
-        if (kode[i] == -1)
-            arnyekkod = true;
-    }
-    if (arnyekkod)
-    {
-        for (int i = 0; i < kode.Length; i++)
-        {
-            if (kode[i] == -1)
-                kod[i] = "X ";
-            else
-                kod[i] = kode[i].ToString();
-        }
-    }
-    else
-    {
-        if (kode.Length > 7)
-        {
-            for (int i = 0; i < kode.Length; i++)
-            {
-                kod[i] = kode[i].ToString();
-            }
-        }
-        else
-        {
-            for (int i = 0; i < kode.Length; i++)
-            {
-                kod[i] = emojikod[kode[i]];
-            }
-        }
-    }
 
-    int ujsorszamlalo = 0;
-    Console.WriteLine("\n");
-    for (int i = 0; i < kod.Length; i++)
-    {
-        var poz = Console.GetCursorPosition();
-        Console.WriteLine("╔══════╗");
 
-        Console.SetCursorPosition(poz.Left, poz.Top+1);
-        if (kod[i].Length < 9)
-        {
-            Console.WriteLine($"║  {kod[i]}  ║");
-        }
-        else
-        {
-            Console.WriteLine($"║  {kod[i]}   ║");
-        }
-        Console.SetCursorPosition(poz.Left, poz.Top+2);
-        Console.Write("╚══════╝");
-
-        
-        poz.Left += 8;
-        Console.SetCursorPosition(poz.Left, poz.Top);
-
-        if (ujsorszamlalo==25)
-        {
-            Console.WriteLine("\n\n");
-            ujsorszamlalo = 0;
-        }
-        else
-            ujsorszamlalo++;
-    }
-
-    Console.WriteLine("\n\n");
-
-}
 
 
 
